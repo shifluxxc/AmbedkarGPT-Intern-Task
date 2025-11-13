@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  # Service 1: The LLM Engine
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama_engine
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_storage:/root/.ollama # Persists the model so you don't download it every time
+
+  # Service 2: Your Python Application
+  app:
+    build: .
+    container_name: ambedkar_gpt
+    volumes:
+      - .:/app # Syncs your code changes in real-time
+    depends_on:
+      - ollama
+    environment:
+      - OLLAMA_HOST=http://ollama:11434 # Tells LangChain where to find Ollama
+
+volumes:
+  ollama_storage:
